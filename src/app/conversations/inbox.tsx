@@ -63,6 +63,9 @@ export function Inbox() {
           if (j.ok) {
             setList(j.conversations);
             setFailed(false);
+            // On a wide screen, open the latest real conversation so the thread pane is never blank.
+            const latest = (j.conversations as Conv[]).find((c) => !c.test);
+            if (latest && window.matchMedia('(min-width: 961px)').matches) setOpen((o) => o ?? keyOf(latest));
           } else setFailed(true);
         })
         .catch(() => {

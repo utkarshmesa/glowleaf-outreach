@@ -1219,7 +1219,6 @@ summary .count {
   font-weight: 600;
 }
 .inbox-thread {
-  min-height: 420px;
   position: sticky;
   top: 16px;
 }
