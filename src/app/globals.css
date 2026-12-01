@@ -226,8 +226,13 @@ textarea {
 .drop .muted {
   color: var(--muted);
 }
+.upload > *,
+.drop > * {
+  min-width: 0;
+}
 .drop input[type='file'] {
   margin-top: 10px;
+  width: 100%;
   max-width: 100%;
   color: var(--muted);
 }
