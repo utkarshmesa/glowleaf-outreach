@@ -11,7 +11,8 @@ export async function GET() {
     config: {
       db: has('DATABASE_URL'),
       email: has('RESEND_API_KEY', 'EMAIL_FROM', 'INBOUND_DOMAIN', 'RESEND_WEBHOOK_SECRET'),
-      ai: has('AI_MODEL'),
+      // "provider/model" goes through AI Gateway; a plain Gemini id needs the Google key.
+      ai: has('AI_MODEL') && (process.env.AI_MODEL!.includes('/') || has('GOOGLE_GENERATIVE_AI_API_KEY')),
       timers: has('QSTASH_TOKEN', 'QSTASH_CURRENT_SIGNING_KEY', 'QSTASH_NEXT_SIGNING_KEY'),
     },
   });

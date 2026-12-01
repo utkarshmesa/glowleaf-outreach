@@ -1,5 +1,5 @@
 // Live classifier eval. Not part of `npm test` (filename is not *.test.ts).
-// Needs AI_MODEL and AI Gateway credentials (AI_GATEWAY_API_KEY or VERCEL_OIDC_TOKEN), e.g. after `vercel env pull`:
+// Needs AI_MODEL plus GOOGLE_GENERATIVE_AI_API_KEY (direct Gemini id) or AI Gateway credentials (provider/model id):
 //   npx tsx --env-file=.env.local tests/ai/classify.eval.ts
 import { classifyReply } from '../../src/lib/ai/classify';
 

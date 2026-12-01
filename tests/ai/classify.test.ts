@@ -60,6 +60,21 @@ describe('classifyReply', () => {
     generateText.mockResolvedValue({ output: undefined });
     expect(await classifyReply(input('Yes'))).toEqual(FALLBACK);
   });
+  it('a plain Gemini id calls Google directly with the key', async () => {
+    vi.stubEnv('AI_MODEL', 'gemini-4-hydrogen');
+    vi.stubEnv('GOOGLE_GENERATIVE_AI_API_KEY', 'test-key');
+    generateText.mockResolvedValue({ output: { intent: 'accept', fee: null, extraRequests: [] } });
+    await classifyReply(input('Yes'));
+    const model = generateText.mock.calls[0][0].model;
+    expect(typeof model).toBe('object');
+    expect(model).toMatchObject({ modelId: 'gemini-4-hydrogen', provider: expect.stringContaining('google') });
+  });
+  it('a plain Gemini id without GOOGLE_GENERATIVE_AI_API_KEY → unclear without calling the model', async () => {
+    vi.stubEnv('AI_MODEL', 'gemini-4-hydrogen');
+    vi.stubEnv('GOOGLE_GENERATIVE_AI_API_KEY', '');
+    expect(await classifyReply(input('Yes'))).toEqual(FALLBACK);
+    expect(generateText).not.toHaveBeenCalled();
+  });
   it('no AI_MODEL configured → unclear without calling the model', async () => {
     vi.stubEnv('AI_MODEL', '');
     expect(await classifyReply(input('Yes'))).toEqual(FALLBACK);

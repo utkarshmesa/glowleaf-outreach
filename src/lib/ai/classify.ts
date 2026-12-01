@@ -1,6 +1,19 @@
-import { generateText, Output } from 'ai';
+import { generateText, Output, type LanguageModel } from 'ai';
+import { google } from '@ai-sdk/google';
 import { z } from 'zod';
 import type { Classification } from '@/lib/engine/negotiation';
+
+/**
+ * AI_MODEL picks the route:
+ * - plain Gemini id ("gemini-4-hydrogen") → Google directly, key in GOOGLE_GENERATIVE_AI_API_KEY
+ * - "provider/model" ("google/gemini-4-hydrogen") → Vercel AI Gateway
+ * Returns null when the chosen route is not configured.
+ */
+export function resolveModel(id = process.env.AI_MODEL): LanguageModel | null {
+  if (!id) return null;
+  if (id.includes('/')) return id;
+  return process.env.GOOGLE_GENERATIVE_AI_API_KEY ? google(id) : null;
+}
 
 // The LLM only labels a reply. It never writes email text, picks a fee or decides an action.
 
@@ -43,9 +56,9 @@ export async function classifyReply(input: {
 }): Promise<Classification> {
   if (!input.text.trim()) return FALLBACK;
   if (optOutGuard(input.text)) return { intent: 'opt_out', fee: null, extraRequests: [] };
-  const model = process.env.AI_MODEL;
+  const model = resolveModel();
   if (!model) {
-    console.error('classifyReply: AI_MODEL is not set');
+    console.error('classifyReply: AI_MODEL (and GOOGLE_GENERATIVE_AI_API_KEY for a direct Gemini model) is not set');
     return FALLBACK;
   }
   try {

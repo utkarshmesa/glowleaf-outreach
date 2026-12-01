@@ -13,6 +13,7 @@ const KEYS = [
   'INBOUND_DOMAIN',
   'RESEND_WEBHOOK_SECRET',
   'AI_MODEL',
+  'GOOGLE_GENERATIVE_AI_API_KEY',
   'QSTASH_TOKEN',
   'QSTASH_CURRENT_SIGNING_KEY',
   'QSTASH_NEXT_SIGNING_KEY',
@@ -52,5 +53,16 @@ describe('GET /api/health', () => {
     // inbound replies need the webhook secret too
     for (const k of ['RESEND_API_KEY', 'EMAIL_FROM', 'INBOUND_DOMAIN']) vi.stubEnv(k, 'x');
     expect((await (await GET()).json()).config.email).toBe(false);
+  });
+
+  it('ai: a direct Gemini id needs the Google key; a gateway id does not', async () => {
+    clearEnv();
+    vi.stubEnv('AI_MODEL', 'gemini-4-hydrogen');
+    expect((await (await GET()).json()).config.ai).toBe(false);
+    vi.stubEnv('GOOGLE_GENERATIVE_AI_API_KEY', 'k');
+    expect((await (await GET()).json()).config.ai).toBe(true);
+    vi.stubEnv('GOOGLE_GENERATIVE_AI_API_KEY', '');
+    vi.stubEnv('AI_MODEL', 'google/gemini-4-hydrogen');
+    expect((await (await GET()).json()).config.ai).toBe(true);
   });
 });

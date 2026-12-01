@@ -38,7 +38,7 @@ An **automated script grades it**, so exact formats and robust error handling ma
 - `applyEvent(runId, inviteId, event)` in `src/lib/apply.ts` is the single entry point. It loads → decides (engine) → saves with compare-and-set on `seq` → sends emails → schedules the next timer.
 - Callers: `/api/inbound` (Resend webhook), `/api/runs/[id]/reply` (test replies), `/api/timer` (QStash).
 - Timers are QStash delayed calls carrying `seq`. A timer whose `seq` no longer matches does nothing. One deadline timer per run (100 min) closes everything and sends the summary.
-- Stack: Next.js 16 App Router, AI SDK 7 via AI Gateway, Resend, Upstash QStash, Neon Postgres, ExcelJS, Zod, Vitest, plain CSS.
+- Stack: Next.js 16 App Router, AI SDK 7 calling Gemini directly via `@ai-sdk/google` (owner's choice; AI Gateway needs a card on file and still works with a `provider/model` AI_MODEL), Resend, Upstash QStash, Neon Postgres, ExcelJS, Zod, Vitest, plain CSS.
 - **Do not add:** Vercel Workflow, queues, ORMs, auth, Tailwind, animation libraries, state managers, or any new dependency without a stated reason.
 
 ## How to work
@@ -61,7 +61,7 @@ npm run dev                      # local app
 npm test                         # all unit tests (must be green before every commit)
 npm run fixtures                 # regenerate fixtures/*.xlsx
 BASE_URL=<url> npm run smoke     # end-to-end check against a deployment
-npx tsx tests/ai/classify.eval.ts   # live classifier eval (needs AI Gateway key)
+npx tsx --env-file=.env.local tests/ai/classify.eval.ts   # live classifier eval (needs AI_MODEL + GOOGLE_GENERATIVE_AI_API_KEY)
 ```
 
 ## Definition of done (for the whole build)

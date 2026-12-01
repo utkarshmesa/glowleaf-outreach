@@ -91,7 +91,7 @@ upload ─▶ parse ─▶ createRun ─▶ startRun (offers, timers, 100-min de
 - Neon Postgres
 - Upstash QStash for delayed calls
 - Resend for sending and receiving email
-- AI SDK 7 through Vercel AI Gateway
+- AI SDK 7, calling Gemini directly with the `@ai-sdk/google` provider. AI Gateway is still supported via `AI_MODEL=provider/model`, but it needs a card on the Vercel team.
 - ExcelJS for spreadsheets, Zod for validation, Vitest for tests
 - Plain CSS
 
@@ -134,7 +134,8 @@ They all use `example.com` addresses. The app never sends to reserved domains; i
 | `DATABASE_URL` | Neon Postgres. The schema is in [db/schema.sql](db/schema.sql). |
 | `QSTASH_TOKEN`, `QSTASH_URL`, `QSTASH_CURRENT_SIGNING_KEY`, `QSTASH_NEXT_SIGNING_KEY` | Timers. These come from the Upstash Vercel integration. |
 | `RESEND_API_KEY`, `EMAIL_FROM`, `INBOUND_DOMAIN`, `RESEND_WEBHOOK_SECRET` | Sending, per-invite reply addresses (`r-<token>@INBOUND_DOMAIN`) and inbound webhook verification. |
-| `AI_MODEL` | AI Gateway model id for the classifier. The gateway needs a card on file, or BYOK. |
+| `AI_MODEL` | Classifier model. A plain Gemini id (`gemini-4-hydrogen`) calls Google directly. A `provider/model` id (`google/gemini-4-hydrogen`) goes through Vercel AI Gateway, which needs a card on file. |
+| `GOOGLE_GENERATIVE_AI_API_KEY` | Gemini API key, used when `AI_MODEL` is a plain Gemini id. |
 | `REPLY_TIMEOUT_MIN` (25), `RUN_DEADLINE_MIN` (100) | Optional timing overrides. |
 | `ESCALATION_SUBJECT_STYLE` | `prefixed` adds the invite id in front of the escalation subject. |
 | `ALLOW_SIMULATE` | `false` disables the test-reply route. |

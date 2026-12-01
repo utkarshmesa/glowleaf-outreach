@@ -12,6 +12,7 @@
     "smoke": "tsx scripts/smoke.ts"
   },
   "dependencies": {
+    "@ai-sdk/google": "^4.0.129",
     "@neondatabase/serverless": "^1.2.2",
     "@upstash/qstash": "^2.13.0",
     "ai": "^7.0.186",
