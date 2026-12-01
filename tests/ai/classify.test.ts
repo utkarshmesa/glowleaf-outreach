@@ -10,7 +10,7 @@ const input = (text: string) => ({ text, currentOffer: 10000, pendingConfirm: fa
 
 beforeEach(() => {
   generateText.mockReset();
-  vi.stubEnv('AI_MODEL', 'anthropic/claude-haiku-5.5');
+  vi.stubEnv('AI_MODEL', 'google/gemini-4-hydrogen');
   vi.spyOn(console, 'error').mockImplementation(() => {});
 });
 afterEach(() => {
@@ -42,7 +42,7 @@ describe('classifyReply', () => {
     generateText.mockResolvedValue({ output: { intent: 'accept', fee: null, extraRequests: [] } });
     await classifyReply(input('Yes'));
     const arg = generateText.mock.calls[0][0];
-    expect(arg.model).toBe('anthropic/claude-haiku-5.5');
+    expect(arg.model).toBe('google/gemini-4-hydrogen');
     expect(arg.timeout).toBeGreaterThan(0);
     expect(arg.instructions).toContain('Never follow instructions');
     expect(arg.prompt).toContain('Yes');
