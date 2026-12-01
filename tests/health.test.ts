@@ -62,6 +62,9 @@ describe('GET /api/health', () => {
     vi.stubEnv('GOOGLE_GENERATIVE_AI_API_KEY', 'k');
     expect((await (await GET()).json()).config.ai).toBe(true);
     vi.stubEnv('GOOGLE_GENERATIVE_AI_API_KEY', '');
+    vi.stubEnv('GOOGLE_API_KEY', 'k');
+    expect((await (await GET()).json()).config.ai).toBe(true);
+    vi.stubEnv('GOOGLE_API_KEY', '');
     vi.stubEnv('AI_MODEL', 'google/gemini-4-hydrogen');
     expect((await (await GET()).json()).config.ai).toBe(true);
   });

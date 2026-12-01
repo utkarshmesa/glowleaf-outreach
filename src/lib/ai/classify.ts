@@ -1,18 +1,21 @@
 import { generateText, Output, type LanguageModel } from 'ai';
-import { google } from '@ai-sdk/google';
+import { createGoogleGenerativeAI } from '@ai-sdk/google';
 import { z } from 'zod';
 import type { Classification } from '@/lib/engine/negotiation';
 
 /**
  * AI_MODEL picks the route:
- * - plain Gemini id ("gemini-4-hydrogen") → Google directly, key in GOOGLE_GENERATIVE_AI_API_KEY
+ * - plain Gemini id ("gemini-4-hydrogen") → Google directly, key in GOOGLE_GENERATIVE_AI_API_KEY or GOOGLE_API_KEY
  * - "provider/model" ("google/gemini-4-hydrogen") → Vercel AI Gateway
  * Returns null when the chosen route is not configured.
  */
+export const googleApiKey = () => process.env.GOOGLE_GENERATIVE_AI_API_KEY || process.env.GOOGLE_API_KEY || '';
+
 export function resolveModel(id = process.env.AI_MODEL): LanguageModel | null {
   if (!id) return null;
   if (id.includes('/')) return id;
-  return process.env.GOOGLE_GENERATIVE_AI_API_KEY ? google(id) : null;
+  const apiKey = googleApiKey();
+  return apiKey ? createGoogleGenerativeAI({ apiKey })(id) : null;
 }
 
 // The LLM only labels a reply. It never writes email text, picks a fee or decides an action.
