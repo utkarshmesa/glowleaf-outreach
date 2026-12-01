@@ -38,8 +38,11 @@ export function optOutGuard(text: string): boolean {
 
 const INSTRUCTIONS = `You label a social-media creator's email reply to a paid collaboration offer. Output JSON only.
 intent:
-- accept: clearly agrees to do the work ("yes", "deal", "happy to", "works for me", "I'm in at 12k").
-- counter: proposes or asks for a different fee ("can you do 15k?", "my rate is 18,000").
+- accept: clearly agrees to do the work, with or without naming a fee ("yes", "deal", "happy to", "works for me").
+  If they agree AND state their own fee, it is still accept, with that fee, even if it differs from the fee on the table
+  ("I can do it for 12k", "12k works for me", "yes at 12,500", "I'm in at 12k" -> accept with that fee).
+- counter: asks for or proposes a different fee without agreeing to do it at that fee yet, or only states a price
+  ("can you do 15k?", "could you stretch to 15000?", "my rate is 18,000", "I need at least 20k").
 - decline: no / not interested / unavailable.
 - opt_out: asks not to be emailed again.
 - unclear: "maybe", "let me check", questions without a decision, anything ambiguous.
