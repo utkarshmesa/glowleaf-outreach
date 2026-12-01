@@ -24,9 +24,11 @@ describe.skipIf(!URL)('db (live Postgres)', () => {
   beforeAll(async () => {
     vi.stubEnv('DATABASE_URL', URL!);
     const q = neon(URL!);
+    // Strip comments before splitting: a comment may itself contain ";".
     const ddl = readFileSync(path.resolve(__dirname, '../db/schema.sql'), 'utf8')
+      .replace(/--.*$/gm, '')
       .split(';')
-      .map((s) => s.replace(/--.*$/gm, '').trim())
+      .map((s) => s.trim())
       .filter(Boolean);
     for (const s of ddl) await q.query(s);
   });
