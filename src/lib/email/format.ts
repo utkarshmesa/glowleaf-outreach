@@ -112,7 +112,7 @@ export function creatorEmail(t: CreatorTemplate, ctx: Ctx) {
   return {
     subject,
     text: b + STOP,
-    html: creatorHtml({ inviteId: ctx.invitation.invite_id, headline: HEADLINE[t](ctx), preheader: s, body: b, replyHint: ASKS_FOR_REPLY.has(t) }),
+    html: creatorHtml({ inviteId: ctx.invitation.invite_id, campaign: ctx.invitation.campaign, headline: HEADLINE[t](ctx), preheader: s, body: b, replyHint: ASKS_FOR_REPLY.has(t) }),
   };
 }
 
