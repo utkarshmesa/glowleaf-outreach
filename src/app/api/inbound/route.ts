@@ -3,6 +3,7 @@ import { findByReplyToken, findBySubject, logMessage } from '@/lib/db';
 import { applyEvent } from '@/lib/apply';
 import { extractInviteId } from '@/lib/email/format';
 import { stripQuoted } from '@/lib/email/quote';
+import { automaticReason } from '@/lib/email/autoreply';
 
 export const maxDuration = 120;
 
@@ -40,18 +41,21 @@ export async function POST(req: Request) {
     const subjectId = extractInviteId(email.subject ?? '');
     const target = (token && (await findByReplyToken(token))) || (subjectId && (await findBySubject(subjectId, from))) || null;
     const text = stripQuoted(email.text ?? htmlToText(email.html ?? ''));
+    // Guardrail: out-of-office replies and bounces are logged but never count as the creator's answer.
+    const automatic = automaticReason({ from, subject: email.subject, headers: email.headers });
 
     const fresh = await logMessage({
       runId: target ? target.runId : 'unmatched',
       inviteId: target?.inviteId,
       direction: 'in',
-      kind: 'reply',
+      kind: automatic ? 'auto_reply' : 'reply',
       from,
       subject: email.subject,
       body: text,
+      meta: automatic ? { ignored: automatic } : undefined,
       externalId: emailId,
     });
-    if (!fresh || !target) return Response.json({ ok: true }); // duplicate delivery, or not one of ours
+    if (!fresh || !target || automatic) return Response.json({ ok: true }); // duplicate, not ours, or automatic
     await applyEvent(target.runId, target.inviteId, { type: 'reply', text });
   } catch (e) {
     console.error('inbound failed', e); // logged above where possible; don't trigger webhook retries

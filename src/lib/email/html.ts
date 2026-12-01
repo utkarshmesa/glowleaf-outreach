@@ -114,7 +114,7 @@ export const creatorHtml = (o: { inviteId: string; headline: string; preheader: 
       (o.replyHint
         ? `<p style="margin:8px 0 20px;padding:14px 16px;border-radius:8px;background:${C.ground};font:600 15px/1.5 ${FONT};color:${C.ink};">Just reply to this email. A short line is enough.</p>`
         : ''),
-    foot: `If you would prefer not to hear from us again, just reply "stop".<br>Team Glowleaf`,
+    foot: `If you'd rather not hear from us about future campaigns, just reply "stop" and we won't email you again.`,
   });
 
 export const STATUS_TONE: Record<string, Tone> = { CONFIRMED: 'leaf', DECLINED: 'stone', NO_RESPONSE: 'stone', ESCALATED: 'rose' };

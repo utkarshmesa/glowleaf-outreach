@@ -5,49 +5,89 @@ import { creatorHtml, escalationHtml, inrNice, rejectionHtml, summaryHtml } from
 // Every email the system sends is one of these fixed templates. The LLM never writes email text.
 
 type Ctx = { invitation: Invitation; creator: Creator; fee?: number };
-const STOP = '\n\nIf you would prefer not to hear from us again, just reply "stop".\n— Team Glowleaf';
+// Written as a brand partnerships team writes to creators: a greeting by first name, the specifics,
+// one clear ask, a sign-off. Fees stay plain digits ("INR 10000") in the text: the summary checks
+// and the over-max guard read them. The approved maximum is never shown to a creator.
+const SIGN = '\n\nWarm regards,\nPartnerships team, Glowleaf';
+const STOP = `\n\nIf you'd rather not hear from us about future campaigns, just reply "stop" and we won't email you again.`;
 const first = (n: string) => n.split(' ')[0] || n;
+const hi = (c: Creator) => `Hi ${first(c.name)},\n\n`;
+const terms = (i: Invitation, fee?: number) => `Deliverables: ${i.deliverables}\nPosting deadline: ${i.post_deadline}\nFee: INR ${fee}`;
 
 const T: Record<CreatorTemplate, (c: Ctx) => { s: string; b: string }> = {
   offer: ({ invitation: i, creator: c, fee }) => ({
-    s: `Collaboration offer: ${i.campaign}`,
-    b: `Hi ${first(c.name)},\n\nWe'd love to work with you on our ${i.campaign} campaign.\n\nDeliverables: ${i.deliverables}\nPosting deadline: ${i.post_deadline}\nFee: INR ${fee}\n\nCould you reply to let us know if this works for you?`,
+    s: `Paid collaboration with Glowleaf: ${i.campaign}`,
+    b:
+      hi(c) +
+      `I'm writing from the partnerships team at Glowleaf. We're putting together ${i.campaign} and would love to have you on it. ` +
+      `Your ${c.niche ? `${c.niche.toLowerCase()} ` : ''}content is very much the voice we had in mind.\n\n` +
+      `Here's what we're proposing:\n\n${terms(i, fee)}\n\n` +
+      `If this works for you, a quick reply is all we need to get started. Happy to answer any questions in the meantime.` +
+      SIGN,
   }),
-  agree_pending: ({ invitation: i, fee }) => ({
+  agree_pending: ({ invitation: i, creator: c, fee }) => ({
     s: `Fee of INR ${fee} works for us`,
-    b: `Thanks! We can do INR ${fee} for ${i.deliverables} (${i.campaign}, post by ${i.post_deadline}).\n\nPlease reply "yes" to confirm and we'll lock it in.`,
+    b:
+      hi(c) +
+      `Thanks for coming back to us. INR ${fee} works on our side for ${i.deliverables} on ${i.campaign}, posting by ${i.post_deadline}.\n\n` +
+      `Could you reply with a quick "yes" to confirm? As soon as we have it, we'll lock this in and share the next steps.` +
+      SIGN,
   }),
-  counter_max: ({ invitation: i, fee }) => ({
+  counter_max: ({ invitation: i, creator: c, fee }) => ({
     s: `Our best offer: INR ${fee}`,
-    b: `Thanks for coming back to us. The best we can offer for ${i.campaign} is INR ${fee}. That is our final number.\n\nReply "yes" to confirm at INR ${fee}.`,
+    b:
+      hi(c) +
+      `Thank you for being upfront about your rate. We've gone back to the budget for ${i.campaign}, and the best we can offer is INR ${fee} for ${i.deliverables}. That is our final number for this campaign.\n\n` +
+      `If that works for you, reply "yes" and we'll confirm it straight away.` +
+      SIGN,
   }),
-  final_no: ({ invitation: i }) => ({
-    s: `Thank you`,
-    b: `Thanks for considering ${i.campaign}. We can't go above our last offer, so we'll have to pass this time. We hope to work together soon.`,
+  final_no: ({ invitation: i, creator: c }) => ({
+    s: `Thank you for considering ${i.campaign}`,
+    b:
+      hi(c) +
+      `Thank you for considering ${i.campaign}. We aren't able to go above the offer we shared, so we'll have to pass on this one. ` +
+      `We'd very much like to work with you on a future campaign and will keep you in mind.` +
+      SIGN,
   }),
-  confirmed: ({ invitation: i, fee }) => ({
+  confirmed: ({ invitation: i, creator: c, fee }) => ({
     s: `Confirmed: ${i.campaign} at INR ${fee}`,
-    b: `You're confirmed for ${i.campaign} at INR ${fee}.\n\nDeliverables: ${i.deliverables}\nPosting deadline: ${i.post_deadline}\n\nOur brand manager will follow up with the product and brief.`,
+    b:
+      hi(c) +
+      `Wonderful, you're confirmed for ${i.campaign}. Here's what we agreed:\n\n${terms(i, fee)}\n\n` +
+      `Our brand manager will be in touch shortly with the product and the full brief. Thank you, we're looking forward to it.` +
+      SIGN,
   }),
-  decline_ack: ({ invitation: i }) => ({
+  decline_ack: ({ invitation: i, creator: c }) => ({
     s: `Thanks for letting us know`,
-    b: `No problem at all. Thanks for considering ${i.campaign}. We'll keep you in mind for future campaigns.`,
+    b: hi(c) + `No problem at all, and thank you for getting back to us about ${i.campaign}. We'll keep you in mind for future campaigns.` + SIGN,
   }),
-  clarify: ({ invitation: i, fee }) => ({
+  clarify: ({ invitation: i, creator: c, fee }) => ({
     s: `Quick clarification`,
-    b: `Thanks for your reply! Just to be sure: are you happy to do ${i.deliverables} for ${i.campaign} at INR ${fee}? If you'd like a different fee, please reply with the amount.`,
+    b:
+      hi(c) +
+      `Thanks for your reply. Just so we get this right: are you happy to do ${i.deliverables} for ${i.campaign} at INR ${fee}?\n\n` +
+      `A simple "yes" works, or let us know the fee you have in mind.` +
+      SIGN,
   }),
-  reminder: ({ invitation: i, fee }) => ({
-    s: `Reminder: Collaboration offer`,
-    b: `Just following up on our offer of INR ${fee} for ${i.campaign} (${i.deliverables}, post by ${i.post_deadline}). Please reply to let us know either way.`,
+  reminder: ({ invitation: i, creator: c, fee }) => ({
+    s: `Following up: ${i.campaign}`,
+    b:
+      hi(c) +
+      `I wanted to follow up on our note about ${i.campaign}: ${i.deliverables}, posting by ${i.post_deadline}, for INR ${fee}.\n\n` +
+      `Would you be up for it? A one-line reply either way is perfect.` +
+      SIGN,
   }),
-  escalation_holding: () => ({
+  escalation_holding: ({ creator: c }) => ({
     s: `Checking with our team`,
-    b: `Thanks for the details. I need to check one point with our brand manager and will get back to you.`,
+    b: hi(c) + `Thanks for the details. That's a point we need to check with our brand manager, who will get back to you directly.` + SIGN,
   }),
-  unclear_close: ({ invitation: i }) => ({
+  unclear_close: ({ invitation: i, creator: c }) => ({
     s: `Closing the loop`,
-    b: `We weren't able to confirm your participation in ${i.campaign}, so we'll treat this as a pass for now. Thanks for your time.`,
+    b:
+      hi(c) +
+      `We haven't been able to confirm your participation in ${i.campaign}, so we'll close this one for now. ` +
+      `Thank you for your time, and we hope to work together on a future campaign.` +
+      SIGN,
   }),
 };
 

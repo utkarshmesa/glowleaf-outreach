@@ -108,7 +108,7 @@ describe('startRun', () => {
     await startRun('run1');
     const offers = sent('offer');
     expect(offers.map((m) => m.to)).toEqual(['riya@creators.in', 'sam@creators.in']);
-    expect(offers[0].subject).toBe('[INV-001] Collaboration offer: Glow Serum Launch');
+    expect(offers[0].subject).toBe('[INV-001] Paid collaboration with Glowleaf: Glow Serum Launch');
     expect(offers[0].text).toContain('INR 10000');
     expect(offers[0].replyTo).toBe('r-tok0@mail.glowleaf.in');
     expect(scheduleDeadline).toHaveBeenCalledWith('run1', false);

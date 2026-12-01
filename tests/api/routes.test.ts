@@ -144,6 +144,19 @@ describe('POST /api/inbound', () => {
     await inboundPOST(req());
     expect(applyEvent).toHaveBeenCalledWith('r1', 'INV-001', { type: 'reply', text: 'No thanks' });
   });
+  it('an out-of-office auto-reply is logged but never applied', async () => {
+    receivingGet.mockResolvedValue(received({ subject: 'Automatic reply: [INV-001] Paid collaboration with Glowleaf', headers: { 'Auto-Submitted': 'auto-replied' } }));
+    db.findByReplyToken.mockResolvedValue({ runId: 'r1', inviteId: 'INV-001' });
+    expect((await inboundPOST(req())).status).toBe(200);
+    expect(db.logMessage).toHaveBeenCalledWith(expect.objectContaining({ kind: 'auto_reply', meta: { ignored: 'Auto-Submitted: auto-replied' } }));
+    expect(applyEvent).not.toHaveBeenCalled();
+  });
+  it('a bounce from mailer-daemon is never applied', async () => {
+    receivingGet.mockResolvedValue(received({ from: 'Mail Delivery Subsystem <mailer-daemon@googlemail.com>' }));
+    db.findByReplyToken.mockResolvedValue({ runId: 'r1', inviteId: 'INV-001' });
+    await inboundPOST(req());
+    expect(applyEvent).not.toHaveBeenCalled();
+  });
   it('a duplicate webhook delivery is not applied twice', async () => {
     receivingGet.mockResolvedValue(received());
     db.findByReplyToken.mockResolvedValue({ runId: 'r1', inviteId: 'INV-001' });
