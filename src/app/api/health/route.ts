@@ -10,7 +10,7 @@ export async function GET() {
     commit: process.env.VERCEL_GIT_COMMIT_SHA || 'local',
     config: {
       db: has('DATABASE_URL'),
-      email: has('RESEND_API_KEY', 'EMAIL_FROM', 'INBOUND_DOMAIN'),
+      email: has('RESEND_API_KEY', 'EMAIL_FROM', 'INBOUND_DOMAIN', 'RESEND_WEBHOOK_SECRET'),
       ai: has('AI_MODEL'),
       timers: has('QSTASH_TOKEN', 'QSTASH_CURRENT_SIGNING_KEY', 'QSTASH_NEXT_SIGNING_KEY'),
     },

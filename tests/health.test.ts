@@ -11,6 +11,7 @@ const KEYS = [
   'RESEND_API_KEY',
   'EMAIL_FROM',
   'INBOUND_DOMAIN',
+  'RESEND_WEBHOOK_SECRET',
   'AI_MODEL',
   'QSTASH_TOKEN',
   'QSTASH_CURRENT_SIGNING_KEY',
@@ -48,5 +49,8 @@ describe('GET /api/health', () => {
     vi.stubEnv('RESEND_API_KEY', 'x');
     const body = await (await GET()).json();
     expect(body.config.email).toBe(false);
+    // inbound replies need the webhook secret too
+    for (const k of ['RESEND_API_KEY', 'EMAIL_FROM', 'INBOUND_DOMAIN']) vi.stubEnv(k, 'x');
+    expect((await (await GET()).json()).config.email).toBe(false);
   });
 });
