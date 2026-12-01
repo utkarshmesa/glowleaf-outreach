@@ -15,6 +15,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
       summary_text: v.run.summary_text,
       invitations: v.invites.map((i) => ({
         invite_id: i.inviteId,
+        campaign: i.invitation.campaign,
         creator_id: i.creator.creator_id,
         creator_name: i.creator.name,
         status: i.state.status,

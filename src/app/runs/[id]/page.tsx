@@ -10,13 +10,21 @@ async function RunBody({ params }: { params: Promise<{ id: string }> }) {
 
 export default function RunPage({ params }: PageProps<'/runs/[id]'>) {
   return (
-    <main>
-      <p>
-        <Link href="/">Upload another roster</Link>
-      </p>
-      <Suspense fallback={<p>Loading run…</p>}>
-        <RunBody params={params} />
-      </Suspense>
-    </main>
+    <div className="frame">
+      <header className="bar">
+        <Link className="wordmark" href="/">
+          <span className="leaf" aria-hidden="true" />
+          Glowleaf
+        </Link>
+        <Link className="quiet" href="/">
+          Upload another roster
+        </Link>
+      </header>
+      <main className="run">
+        <Suspense fallback={<p className="note">Opening the run…</p>}>
+          <RunBody params={params} />
+        </Suspense>
+      </main>
+    </div>
   );
 }

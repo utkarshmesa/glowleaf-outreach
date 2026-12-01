@@ -198,7 +198,7 @@ describe('GET /api/runs/[id]', () => {
     db.getRunView.mockResolvedValue({
       run: { id: 'r1', status: 'running', summary_text: null },
       invites: [
-        { inviteId: 'INV-001', creator: { creator_id: 'C001', name: 'Riya', standard_fee: 10000, max_fee: 14000 }, state: { status: 'ESCALATED', finalFee: null, currentOffer: 10000 } },
+        { inviteId: 'INV-001', invitation: { campaign: 'Glow Serum Launch' }, creator: { creator_id: 'C001', name: 'Riya', standard_fee: 10000, max_fee: 14000 }, state: { status: 'ESCALATED', finalFee: null, currentOffer: 10000 } },
       ],
       messages: [{ kind: 'offer' }],
     });
@@ -208,7 +208,7 @@ describe('GET /api/runs/[id]', () => {
       run_id: 'r1',
       status: 'running',
       summary_text: null,
-      invitations: [{ invite_id: 'INV-001', creator_id: 'C001', creator_name: 'Riya', status: 'ESCALATED', fee: null, offer_on_table: 10000, standard_fee: 10000, max_fee: 14000 }],
+      invitations: [{ invite_id: 'INV-001', campaign: 'Glow Serum Launch', creator_id: 'C001', creator_name: 'Riya', status: 'ESCALATED', fee: null, offer_on_table: 10000, standard_fee: 10000, max_fee: 14000 }],
       escalations: ['INV-001'],
       messages: [{ kind: 'offer' }],
     });

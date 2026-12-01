@@ -17,6 +17,8 @@ export type OutgoingEmail = {
   to: string;
   subject: string;
   text: string;
+  /** Designed version; email clients that can't show HTML fall back to `text`, which holds the exact strings. */
+  html?: string;
   replyTo?: string;
   idempotencyKey: string;
   runId: string;
@@ -34,7 +36,7 @@ export async function sendEmail(m: OutgoingEmail): Promise<{ delivered: boolean 
       if (attempt) await wait(500 * attempt);
       try {
         const { error: e } = await resend().emails.send(
-          { from: process.env.EMAIL_FROM!, to: m.to, subject: m.subject, text: m.text, replyTo: m.replyTo },
+          { from: process.env.EMAIL_FROM!, to: m.to, subject: m.subject, text: m.text, ...(m.html ? { html: m.html } : {}), replyTo: m.replyTo },
           { idempotencyKey: m.idempotencyKey },
         );
         if (e) error = e.message;

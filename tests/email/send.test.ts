@@ -49,6 +49,11 @@ describe('sendEmail', () => {
     expect(opts).toEqual({ idempotencyKey: 'run1:INV-001:0:offer' });
     expect(logMessage).toHaveBeenCalledWith(expect.objectContaining({ direction: 'out', kind: 'offer', delivered: true, inviteId: 'INV-001' }));
   });
+  it('sends the html version alongside the exact text when given', async () => {
+    send.mockResolvedValue({ data: { id: 'e1' }, error: null });
+    await sendEmail({ ...msg(), html: '<p>Hi</p>' });
+    expect(send.mock.calls[0][0]).toMatchObject({ text: 'Hi', html: '<p>Hi</p>' });
+  });
   it('retries at most 3 times, then reports not delivered without throwing', async () => {
     send.mockResolvedValue({ data: null, error: { message: 'rate limited' } });
     expect(await sendEmail(msg())).toEqual({ delivered: false });

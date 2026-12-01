@@ -66,6 +66,47 @@ describe('format', () => {
     expect(e.text).toContain('- The workbook has no "Creators" sheet.');
     expect(e.text).toContain('- Creator C002 (row 3) has no email.');
   });
+  describe('html versions', () => {
+    it('every creator email has html with its invite id, the opt-out line, and never the approved max', () => {
+      for (const t of ALL) {
+        const e = creatorEmail(t, { invitation, creator, fee: 12000 });
+        expect(e.html).toContain('<!doctype html>');
+        expect(e.html).toContain('INV-001');
+        expect(e.html).toContain('just reply "stop"');
+        expect(e.html).not.toMatch(/14,?000/); // max_fee stays private to the brand
+        expect(e.html).not.toContain('undefined');
+      }
+    });
+    it('the offer html sets the fee and the brief as a ledger', () => {
+      const { html } = creatorEmail('offer', { invitation, creator, fee: 10000 });
+      for (const s of ['INR 10,000 for 1 Reel and 2 Stories', 'Deliverables', '2026-12-15', 'Just reply to this email']) expect(html).toContain(s);
+    });
+    it('summary html carries each exact line whole, in order', () => {
+      const rows = [
+        { inviteId: 'INV-001', status: 'CONFIRMED' as const, fee: 12000 },
+        { inviteId: 'INV-002', status: 'DECLINED' as const, fee: null },
+        { inviteId: 'INV-003', status: 'NO_RESPONSE' as const, fee: null },
+        { inviteId: 'INV-004', status: 'ESCALATED' as const, fee: null },
+      ];
+      const { html, text } = summaryEmail(rows);
+      expect(text.startsWith('INV-001 | CONFIRMED | 12000\nINV-002 | DECLINED | -')).toBe(true);
+      const at = ['INV-001 | CONFIRMED | 12000', 'INV-002 | DECLINED | -', 'INV-003 | NO_RESPONSE | -', 'INV-004 | ESCALATED | -'].map((l) => html.indexOf(l));
+      expect(at.every((i) => i > 0)).toBe(true);
+      expect([...at].sort((a, b) => a - b)).toEqual(at);
+    });
+    it('escapes the creator’s words in the escalation html', () => {
+      const { html, text } = escalationEmail(invitation, creator, ['exclusivity'], '<script>alert(1)</script> & "more"');
+      expect(html).not.toContain('<script>');
+      expect(html).toContain('&lt;script&gt;alert(1)&lt;/script&gt; &amp; &quot;more&quot;');
+      expect(html).toContain('Needs your decision');
+      expect(text).toContain('<script>alert(1)</script>'); // the plain text stays the raw words
+    });
+    it('rejection html lists every error, escaped', () => {
+      const { html } = rejectionEmail([{ code: 'X', message: 'Row 3 <b>bad</b>' }]);
+      expect(html).toContain('Row 3 &lt;b&gt;bad&lt;/b&gt;');
+      expect(html).toContain('Nothing was sent to creators');
+    });
+  });
   it('extracts invite id from reply subjects', () => {
     expect(extractInviteId('Re: [INV-001] Collaboration offer')).toBe('INV-001');
     expect(extractInviteId('RE: RE: [INV-12] x')).toBe('INV-12');

@@ -1,5 +1,6 @@
 import type { Creator, Invitation, FinalStatus, ValidationError } from '@/lib/types';
 import type { CreatorTemplate, ExtraRequest } from '@/lib/engine/negotiation';
+import { creatorHtml, escalationHtml, inrNice, rejectionHtml, summaryHtml } from '@/lib/email/html';
 
 // Every email the system sends is one of these fixed templates. The LLM never writes email text.
 
@@ -50,9 +51,29 @@ const T: Record<CreatorTemplate, (c: Ctx) => { s: string; b: string }> = {
   }),
 };
 
+// Headline for the HTML version only; the subject and plain text are unchanged.
+const HEADLINE: Record<CreatorTemplate, (c: Ctx) => string> = {
+  offer: ({ invitation: i, fee }) => `${inrNice(fee ?? 0)} for ${i.deliverables}`,
+  agree_pending: ({ fee }) => `${inrNice(fee ?? 0)} works for us`,
+  counter_max: ({ fee }) => `Our best offer is ${inrNice(fee ?? 0)}`,
+  final_no: () => `We'll pass this time`,
+  confirmed: ({ fee }) => `You're confirmed at ${inrNice(fee ?? 0)}`,
+  decline_ack: () => 'Thanks for letting us know',
+  clarify: ({ fee }) => `Quick check: ${inrNice(fee ?? 0)}?`,
+  reminder: ({ fee }) => `${inrNice(fee ?? 0)} is still on the table`,
+  escalation_holding: () => 'Checking one point with our team',
+  unclear_close: () => 'Closing the loop',
+};
+const ASKS_FOR_REPLY = new Set<CreatorTemplate>(['offer', 'agree_pending', 'counter_max', 'clarify', 'reminder']);
+
 export function creatorEmail(t: CreatorTemplate, ctx: Ctx) {
   const { s, b } = T[t](ctx);
-  return { subject: `[${ctx.invitation.invite_id}] ${s}`, text: b + STOP };
+  const subject = `[${ctx.invitation.invite_id}] ${s}`;
+  return {
+    subject,
+    text: b + STOP,
+    html: creatorHtml({ inviteId: ctx.invitation.invite_id, headline: HEADLINE[t](ctx), preheader: s, body: b, replyHint: ASKS_FOR_REPLY.has(t) }),
+  };
 }
 
 export function escalationSubject(inviteId: string) {
@@ -62,9 +83,11 @@ export function escalationSubject(inviteId: string) {
 const REASON: Record<ExtraRequest, string> = { exclusivity: 'exclusivity', usage_rights: 'rights to reuse their content in ads' };
 
 export function escalationEmail(i: Invitation, c: Creator, reasons: ExtraRequest[], creatorText: string) {
+  const asked = reasons.map((r) => REASON[r]).join(' and ');
   return {
     subject: escalationSubject(i.invite_id),
-    text: `${c.name} (${c.creator_id}, ${c.email}) asked for ${reasons.map((r) => REASON[r]).join(' and ')}, which the ${i.campaign} brief doesn't cover.\n\nNothing has been agreed or refused. This needs your decision.\n\nTheir message:\n"${creatorText}"`,
+    text: `${c.name} (${c.creator_id}, ${c.email}) asked for ${asked}, which the ${i.campaign} brief doesn't cover.\n\nNothing has been agreed or refused. This needs your decision.\n\nTheir message:\n"${creatorText}"`,
+    html: escalationHtml({ inviteId: i.invite_id, who: `${c.name} (${c.creator_id}, ${c.email})`, asked, campaign: i.campaign, quote: creatorText }),
   };
 }
 
@@ -75,13 +98,21 @@ export function summaryLines(rows: SummaryRow[]) {
 }
 
 export function summaryEmail(rows: SummaryRow[]) {
-  return { subject: 'Creator outreach summary' as const, text: `${summaryLines(rows)}\n\n— Glowleaf outreach system` };
+  const lines = summaryLines(rows);
+  const confirmed = rows.filter((r) => r.status === 'CONFIRMED').length;
+  const counts = `${rows.length} ${rows.length === 1 ? 'invitation' : 'invitations'}, ${confirmed} confirmed.`;
+  return {
+    subject: 'Creator outreach summary' as const,
+    text: `${lines}\n\n— Glowleaf outreach system`,
+    html: summaryHtml(lines.split('\n'), counts),
+  };
 }
 
 export function rejectionEmail(errors: ValidationError[]) {
   return {
     subject: 'Creator roster rejected: nothing was sent',
     text: `Your creator roster could not be processed, and no emails were sent to creators.\n\nPlease fix the following and upload again:\n\n${errors.map((e) => `- ${e.message}`).join('\n')}`,
+    html: rejectionHtml(errors.map((e) => e.message)),
   };
 }
 
