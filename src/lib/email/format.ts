@@ -87,7 +87,7 @@ export function escalationEmail(i: Invitation, c: Creator, reasons: ExtraRequest
   return {
     subject: escalationSubject(i.invite_id),
     text: `${c.name} (${c.creator_id}, ${c.email}) asked for ${asked}, which the ${i.campaign} brief doesn't cover.\n\nNothing has been agreed or refused. This needs your decision.\n\nTheir message:\n"${creatorText}"`,
-    html: escalationHtml({ inviteId: i.invite_id, who: `${c.name} (${c.creator_id}, ${c.email})`, asked, campaign: i.campaign, quote: creatorText }),
+    html: escalationHtml({ inviteId: i.invite_id, name: c.name, detail: `${c.creator_id}, ${c.email}, invitation ${i.invite_id}`, asked, campaign: i.campaign, quote: creatorText }),
   };
 }
 

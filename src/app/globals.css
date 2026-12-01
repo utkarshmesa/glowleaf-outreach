@@ -78,12 +78,10 @@ textarea {
 }
 
 /* Tabular figures only where digits must line up: in this face they also widen . and , in prose. */
-.lines,
+.lines .fee,
 .tally dd,
-.ledger td,
-.ask,
-.timeline .when,
-.rail-labels {
+.ledger .num,
+.timeline .when {
   font-variant-numeric: tabular-nums;
 }
 

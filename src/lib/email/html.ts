@@ -123,9 +123,9 @@ export const STATUS_TONE: Record<string, Tone> = { CONFIRMED: 'leaf', DECLINED: 
 export function summaryHtml(lines: string[], counts: string) {
   const rows = lines
     .map((line) => {
-      const [, , status] = line.split(' | ');
+      const status = line.split(' | ')[1] ?? '';
       const colour = TONE[STATUS_TONE[status] ?? 'stone'][1];
-      return `<tr><td style="padding:12px 0;border-bottom:1px solid ${C.rule};font:600 17px/1.4 ${FONT};color:${C.ink};font-variant-numeric:tabular-nums;"><span style="display:inline-block;width:8px;height:8px;border-radius:4px;background:${colour};margin-right:10px;vertical-align:2px;"></span>${esc(line)}</td></tr>`;
+      return `<tr><td style="padding:12px 0;border-bottom:1px solid ${C.rule};font:600 17px/1.4 ${FONT};color:${C.ink};font-variant-numeric:tabular-nums;"><span style="display:inline-block;width:10px;height:10px;border-radius:5px;background:${colour};margin-right:12px;vertical-align:1px;"></span>${esc(line)}</td></tr>`;
     })
     .join('');
   return layout({
@@ -137,13 +137,14 @@ export function summaryHtml(lines: string[], counts: string) {
   });
 }
 
-export function escalationHtml(o: { inviteId: string; who: string; asked: string; campaign: string; quote: string }) {
+export function escalationHtml(o: { inviteId: string; name: string; detail: string; asked: string; campaign: string; quote: string }) {
   return layout({
-    preheader: `${o.who} asked for ${o.asked}. This needs your decision.`,
+    preheader: `${o.name} asked for ${o.asked}. This needs your decision.`,
     tag: { text: o.inviteId, tone: 'rose' },
     banner: { text: 'Needs your decision', tone: 'rose' },
-    headline: `${o.who} asked for ${o.asked}`,
+    headline: `${o.name} asked for ${o.asked}`,
     content:
+      p(o.detail, `color:${C.muted};font-size:14px;`) +
       p(`The ${o.campaign} brief doesn't cover this. Nothing has been agreed or refused.`) +
       `<p style="margin:0 0 8px;font:600 13px/1.4 ${FONT};color:${C.muted};">Their message</p>` +
       `<blockquote style="margin:0 0 20px;padding:14px 18px;border-left:4px solid ${C.rose};background:${C.roseTint};font:16px/1.6 ${FONT};color:${C.ink};">${esc(o.quote).replace(/\n/g, '<br>')}</blockquote>`,

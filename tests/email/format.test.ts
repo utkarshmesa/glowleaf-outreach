@@ -93,6 +93,9 @@ describe('format', () => {
       const at = ['INV-001 | CONFIRMED | 12000', 'INV-002 | DECLINED | -', 'INV-003 | NO_RESPONSE | -', 'INV-004 | ESCALATED | -'].map((l) => html.indexOf(l));
       expect(at.every((i) => i > 0)).toBe(true);
       expect([...at].sort((a, b) => a - b)).toEqual(at);
+      // each line's dot takes its status colour (CONFIRMED leaf, ESCALATED rose)
+      expect(html).toMatch(/background:#2f6b4f;[^>]*><\/span>INV-001 \| CONFIRMED/);
+      expect(html).toMatch(/background:#a62a58;[^>]*><\/span>INV-004 \| ESCALATED/);
     });
     it('escapes the creator’s words in the escalation html', () => {
       const { html, text } = escalationEmail(invitation, creator, ['exclusivity'], '<script>alert(1)</script> & "more"');
