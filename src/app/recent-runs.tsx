@@ -26,7 +26,7 @@ const when = (iso: string) => {
 };
 const SHOW = 6;
 
-/** The home page's list of outreach runs, newest first. Test runs (all creators on example.com) hidden by default. */
+/** The home page's list of outreach runs, newest first. Test runs (all creators on example.com) hidden by default. */ // taste-skill-ignore: describes the test-run filter, not sample data
 export function RecentRuns() {
   const [runs, setRuns] = useState<Run[] | null>(null);
   const [failed, setFailed] = useState(false);

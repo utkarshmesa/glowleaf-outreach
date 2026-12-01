@@ -38,8 +38,29 @@ export function FeeRule() {
   const v = useMemo(() => decide(ask), [ask]);
   const over = ask > creator.max_fee;
 
+  // The serum is what we'd actually offer: the ask itself up to the max, never above the etched line.
+  const offered = Math.min(ask, creator.max_fee);
+  const level = (n: number) => `${((n - MIN) / (MAX - MIN)) * 100}%`;
+
   return (
     <div className="sim">
+      <div className="vial" role="img" aria-label={`Serum at ${inr(offered)}; the approved maximum is ${inr(creator.max_fee)}${over ? `; Riya asked ${inr(ask)}` : ''}`}>
+        <div className="vial-glass">
+          <span className="vial-serum" style={{ height: level(offered) }}>
+            <span className="meniscus" />
+          </span>
+          {over && <span className="vial-ask" style={{ bottom: level(ask) }} />}
+          <span className="vial-line max" style={{ bottom: level(creator.max_fee) }}>
+            <b>MAX</b> {inr(creator.max_fee)}
+          </span>
+          <span className="vial-line std" style={{ bottom: level(creator.standard_fee) }}>
+            standard {inr(creator.standard_fee)}
+          </span>
+        </div>
+        <span className="vial-cap" />
+      </div>
+
+      <div className="sim-read">
       <div className="sim-head">
         <p className="who">
           Riya Kapoor <span>standard {inr(creator.standard_fee)}, approved up to {inr(creator.max_fee)}</span>
@@ -89,6 +110,7 @@ export function FeeRule() {
           </p>
         </div>
       )}
+      </div>
     </div>
   );
 }

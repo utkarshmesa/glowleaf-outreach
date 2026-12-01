@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
-import { Schibsted_Grotesk } from 'next/font/google';
+import { Archivo } from 'next/font/google';
 import './globals.css';
 
-const sans = Schibsted_Grotesk({ variable: '--font-sans', subsets: ['latin'] });
+// One family. Display type uses Archivo's width axis at its widest (125); body stays at 100.
+const sans = Archivo({ variable: '--font-sans', subsets: ['latin'], axes: ['wdth'] });
 
 export const metadata: Metadata = {
   title: 'Glowleaf creator outreach',
