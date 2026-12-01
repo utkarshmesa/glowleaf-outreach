@@ -6,19 +6,31 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "vitest run",
+    "fixtures": "tsx scripts/make-fixtures.ts",
+    "smoke": "tsx scripts/smoke.ts"
   },
   "dependencies": {
+    "@neondatabase/serverless": "^1.2.2",
+    "@upstash/qstash": "^2.13.0",
+    "ai": "^7.0.186",
+    "exceljs": "^4.4.0",
+    "nanoid": "^6.0.2",
     "next": "16.4.6",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "resend": "^6.41.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@types/node": "^20",
+    "@types/node": "^24.19.4",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
-    "typescript": "^5"
+    "tsx": "^4.23.15",
+    "typescript": "^5",
+    "vitest": "^5.1.2"
   }
 }

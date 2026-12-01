@@ -1,0 +1,491 @@
+{
+ "title": "Glowleaf Creator Outreach — MVP Components Map",
+ "page_title": "Glowleaf Components Map",
+ "rows": [
+  {
+   "id": "mgr",
+   "name": "Brand manager",
+   "role": "User · uploads"
+  },
+  {
+   "id": "cr",
+   "name": "Creators",
+   "role": "12–15 per campaign"
+  },
+  {
+   "id": "rs",
+   "name": "Resend",
+   "role": "Email in + out"
+  },
+  {
+   "id": "roster",
+   "name": "Roster .xlsx",
+   "role": "Template from brief"
+  },
+  {
+   "id": "rules",
+   "name": "Fee rules",
+   "role": "Code constants"
+  },
+  {
+   "id": "val",
+   "name": "Validator",
+   "role": "Code · before any send"
+  },
+  {
+   "id": "qs",
+   "name": "Upstash QStash",
+   "role": "Timers · free tier"
+  },
+  {
+   "id": "wf",
+   "name": "applyEvent",
+   "role": "Code · one entry point"
+  },
+  {
+   "id": "ai",
+   "name": "Small LLM",
+   "role": "AI Gateway · labels only"
+  },
+  {
+   "id": "eng",
+   "name": "Negotiation engine",
+   "role": "Code · decides"
+  },
+  {
+   "id": "db",
+   "name": "Neon Postgres",
+   "role": "State + message log"
+  },
+  {
+   "id": "dash",
+   "name": "Status page",
+   "role": "Next.js on Vercel"
+  },
+  {
+   "id": "gate",
+   "name": "Brand manager",
+   "role": "Human gate · decides"
+  },
+  {
+   "id": "sum",
+   "name": "Summary email",
+   "role": "To manager · once"
+  }
+ ],
+ "gates": [
+  {
+   "row": "gate",
+   "note": "Human gate: the system never agrees to or refuses exclusivity or ad reuse; the manager decides every one"
+  }
+ ],
+ "boxes": [
+  {
+   "id": "up",
+   "row": "mgr",
+   "col": "Trigger",
+   "kind": "user",
+   "tags": [
+    "RC2"
+   ],
+   "lines": [
+    "Uploads creator roster",
+    "once per campaign",
+    "(test script: POST /api/upload)"
+   ]
+  },
+  {
+   "id": "reply",
+   "row": "cr",
+   "col": "Input",
+   "kind": "source",
+   "lines": [
+    "Reply in their own words",
+    "“yes” · “15k?” · “maybe”",
+    "“need exclusivity” · “stop”"
+   ]
+  },
+  {
+   "id": "inb",
+   "row": "rs",
+   "col": "Input",
+   "kind": "source",
+   "lines": [
+    "Webhook: email.received",
+    "r-<token>@ address → invite",
+    "Quoted history stripped"
+   ]
+  },
+  {
+   "id": "send",
+   "row": "rs",
+   "col": "Output",
+   "kind": "notify",
+   "tags": [
+    "GUARD"
+   ],
+   "lines": [
+    "Fixed templates, not AI text",
+    "Subject starts [INV-001]",
+    "Idempotent · “stop” honoured"
+   ]
+  },
+  {
+   "id": "roster",
+   "row": "roster",
+   "col": "Context",
+   "kind": "kb",
+   "lines": [
+    "Creators: standard + max fee",
+    "Invitations: deliverables ·",
+    "deadline · manager email"
+   ]
+  },
+  {
+   "id": "rules",
+   "row": "rules",
+   "col": "Context",
+   "kind": "settings",
+   "tags": [
+    "RC1"
+   ],
+   "lines": [
+    "Offer standard_fee first",
+    "Agree any ask ≤ max_fee",
+    "1 counter at max, then no",
+    "Exclusivity / reuse → manager"
+   ]
+  },
+  {
+   "id": "val",
+   "row": "val",
+   "col": "Processing",
+   "kind": "code",
+   "lines": [
+    "Sheets · columns · fees · email",
+    "Unknown creator → reject",
+    "Any error: 0 creator emails",
+    "manager gets a fix list"
+   ]
+  },
+  {
+   "id": "wf",
+   "row": "wf",
+   "col": "Processing",
+   "kind": "code",
+   "tags": [
+    "RC2"
+   ],
+   "lines": [
+    "Reply, timer or deadline in",
+    "Skips stale timers (seq)",
+    "Saves only if seq unchanged",
+    "Schedules next timer"
+   ]
+  },
+  {
+   "id": "ai",
+   "row": "ai",
+   "col": "AI",
+   "kind": "ai",
+   "tags": [
+    "GUARD"
+   ],
+   "lines": [
+    "Labels: accept · counter ·",
+    "decline · unclear · opt-out",
+    "Reads fee (“15k” → 15000)",
+    "Flags exclusivity / ad reuse"
+   ]
+  },
+  {
+   "id": "eng",
+   "row": "eng",
+   "col": "Processing",
+   "kind": "code",
+   "tags": [
+    "RC1",
+    "GUARD"
+   ],
+   "lines": [
+    "Picks next email from labels",
+    "Never offers above max_fee",
+    "Unclear → 1 clarify → no",
+    "Deal only on explicit yes"
+   ]
+  },
+  {
+   "id": "db",
+   "row": "db",
+   "col": "Processing",
+   "kind": "db",
+   "tags": [
+    "RC3"
+   ],
+   "lines": [
+    "Invite state · offer on table",
+    "Every email in/out logged",
+    "Classifier labels kept",
+    "Summary text stored"
+   ]
+  },
+  {
+   "id": "dash",
+   "row": "dash",
+   "col": "Output",
+   "kind": "output",
+   "tags": [
+    "RC3"
+   ],
+   "lines": [
+    "Live row per invitation",
+    "Offer · status · final fee",
+    "Message log + labels"
+   ]
+  },
+  {
+   "id": "esc",
+   "row": "gate",
+   "col": "Output",
+   "kind": "human",
+   "tags": [
+    "RC2"
+   ],
+   "lines": [
+    "Gets ESCALATION [INV-004]",
+    "Decides exclusivity / reuse",
+    "Replies to creator herself",
+    "(outside MVP)"
+   ]
+  },
+  {
+   "id": "sum",
+   "row": "sum",
+   "col": "Output",
+   "kind": "notify",
+   "tags": [
+    "RC3"
+   ],
+   "lines": [
+    "Creator outreach summary",
+    "INV-001 | CONFIRMED | 12000",
+    "1 line per invitation",
+    "within 2 h of upload"
+   ]
+  },
+  {
+   "id": "qs",
+   "row": "qs",
+   "col": "Trigger",
+   "kind": "trigger",
+   "tags": [
+    "RC3"
+   ],
+   "lines": [
+    "Calls /api/timer back",
+    "25 min after each email",
+    "(2 min in demo mode)",
+    "Run deadline at 100 min"
+   ]
+  }
+ ],
+ "edges": [
+  {
+   "from": "reply",
+   "to": "inb",
+   "out": "b",
+   "in": "t",
+   "label": "Free-text reply",
+   "label_at": [
+    684,
+    436
+   ]
+  },
+  {
+   "from": "up",
+   "to": "val",
+   "out": "r",
+   "in": "t",
+   "in_at": 0.3,
+   "label": "Roster .xlsx"
+  },
+  {
+   "from": "roster",
+   "to": "val",
+   "out": "r",
+   "in": "l",
+   "in_at": 0.3,
+   "mid": 1120,
+   "label": "Parsed rows",
+   "label_at": [
+    1012,
+    640
+   ]
+  },
+  {
+   "from": "val",
+   "to": "wf",
+   "out": "b",
+   "in": "t",
+   "label": "Valid → offers + timers",
+   "label_at": [
+    1274,
+    1022
+   ]
+  },
+  {
+   "from": "inb",
+   "to": "wf",
+   "out": "b",
+   "in": "l",
+   "label": "Reply → applyEvent",
+   "label_at": [
+    712,
+    1138
+   ]
+  },
+  {
+   "from": "wf",
+   "to": "ai",
+   "out": "r",
+   "in": "t",
+   "out_at": 0.35,
+   "label": "Reply text + offer on table",
+   "label_at": [
+    1396,
+    1166
+   ]
+  },
+  {
+   "from": "ai",
+   "to": "eng",
+   "out": "l",
+   "in": "t",
+   "in_at": 0.62,
+   "label": "Labels (no fee decisions)",
+   "label_at": [
+    1412,
+    1270
+   ],
+   "anchor": "end"
+  },
+  {
+   "from": "wf",
+   "to": "eng",
+   "out": "b",
+   "in": "t",
+   "out_at": 0.2,
+   "in_at": 0.2,
+   "label": "Timer / deadline",
+   "label_at": [
+    1180,
+    1250
+   ],
+   "anchor": "end"
+  },
+  {
+   "from": "rules",
+   "to": "eng",
+   "out": "b",
+   "in": "l",
+   "label": "Fee limits · brief text",
+   "label_at": [
+    994,
+    1382
+   ]
+  },
+  {
+   "from": "eng",
+   "to": "db",
+   "out": "b",
+   "in": "t",
+   "label": "New state · seq",
+   "label_at": [
+    1272,
+    1482
+   ]
+  },
+  {
+   "from": "eng",
+   "to": "send",
+   "out": "r",
+   "in": "b",
+   "out_at": 0.3,
+   "in_at": 0.3,
+   "label": "Email to send",
+   "label_at": [
+    1398,
+    1364
+   ]
+  },
+  {
+   "from": "send",
+   "to": "reply",
+   "out": "t",
+   "in": "r",
+   "label": "Offer · counter · reminder",
+   "label_at": [
+    1210,
+    320
+   ]
+  },
+  {
+   "from": "eng",
+   "to": "esc",
+   "out": "r",
+   "in": "l",
+   "out_at": 0.75,
+   "label": "Escalation",
+   "label_at": [
+    1398,
+    1414
+   ],
+   "mid": 1622
+  },
+  {
+   "from": "db",
+   "to": "dash",
+   "out": "r",
+   "in": "l",
+   "mid": 1690,
+   "label": "State · log",
+   "label_at": [
+    1440,
+    1518
+   ]
+  },
+  {
+   "from": "db",
+   "to": "sum",
+   "out": "r",
+   "in": "l",
+   "out_at": 0.8,
+   "mid": 1660,
+   "label": "All invites final",
+   "label_at": [
+    1440,
+    1560
+   ]
+  },
+  {
+   "from": "qs",
+   "to": "wf",
+   "out": "r",
+   "in": "l",
+   "in_at": 0.22,
+   "mid": 1120,
+   "label": "Timer fired (seq)",
+   "label_at": [
+    548,
+    995
+   ]
+  }
+ ],
+ "tags": {
+  "RC1": "No fee guardrail",
+  "RC2": "Manager is the bottleneck",
+  "RC3": "No account of who's chased",
+  "GUARD": "Never above max_fee · AI writes nothing sent"
+ },
+ "design_rule": "the LLM only labels replies; plain code decides fees, next emails and sends; QStash only wakes the code up; the manager alone decides anything the brief doesn't cover."
+}
