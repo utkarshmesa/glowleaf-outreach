@@ -1327,7 +1327,11 @@ summary .count {
 @media (max-width: 960px) {
   .hero,
   .rule-sec {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hero > *,
+  .rule-sec > * {
+    min-width: 0;
   }
   .timeline {
     grid-template-columns: repeat(2, minmax(0, 1fr));
