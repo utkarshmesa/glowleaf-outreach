@@ -13,7 +13,7 @@ type Inv = {
   standard_fee: number;
   max_fee: number;
 };
-type Msg = {
+export type Msg = {
   invite_id: string | null;
   direction: 'in' | 'out';
   kind: string;
@@ -28,7 +28,7 @@ type Msg = {
 type View = { run_id: string; status: string; summary_text: string | null; invitations: Inv[]; messages: Msg[] };
 
 // Status words match the summary exactly; "In talks" while open.
-const LABEL: Record<string, string> = {
+export const LABEL: Record<string, string> = {
   OPEN: 'In talks',
   CONFIRMED: 'CONFIRMED',
   DECLINED: 'DECLINED',
@@ -289,7 +289,7 @@ function Thread({ runId, inv, messages, onSent }: { runId: string; inv: Inv; mes
   );
 }
 
-function MessageView({ m }: { m: Msg }) {
+export function MessageView({ m }: { m: Msg }) {
   if (m.kind === 'label') {
     const c = m.meta as { intent?: string; fee?: number | null; extraRequests?: string[] } | null;
     const fee = c?.fee != null ? `, fee ${inr(c.fee)}` : '';
@@ -300,6 +300,19 @@ function MessageView({ m }: { m: Msg }) {
         {fee}
         {extra}
       </p>
+    );
+  }
+  if (m.kind === 'auto_reply') {
+    const why = (m.meta as { ignored?: string } | null)?.ignored;
+    return (
+      <article className="msg in auto">
+        <header>
+          <strong>{m.subject ?? 'Automatic reply'}</strong>
+          <small>
+            from {m.from_addr ?? 'creator'}, {time(m.created_at)}, automatic reply, not counted{why ? ` (${why})` : ''}
+          </small>
+        </header>
+      </article>
     );
   }
   if (m.kind === 'error') {

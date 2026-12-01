@@ -123,3 +123,76 @@ export async function getRunView(runId: string) {
 }
 
 export type RunView = NonNullable<Awaited<ReturnType<typeof getRunView>>>;
+
+export type RunSummary = {
+  run_id: string;
+  created_at: string;
+  status: string;
+  campaign: string | null;
+  total: number;
+  open: number;
+  confirmed: number;
+  declined: number;
+  no_response: number;
+  escalated: number;
+  test: boolean;
+};
+
+/** Recent runs, newest first, with counts per status. `test` is true when every creator is on a reserved test domain. */
+export async function listRuns(limit = 20): Promise<RunSummary[]> {
+  const r = await sql()`
+    select r.id as run_id, r.created_at, r.status,
+           min(i.invitation->>'campaign') as campaign,
+           count(i.*)::int as total,
+           count(*) filter (where i.status = 'OPEN')::int as open,
+           count(*) filter (where i.status = 'CONFIRMED')::int as confirmed,
+           count(*) filter (where i.status = 'DECLINED')::int as declined,
+           count(*) filter (where i.status = 'NO_RESPONSE')::int as no_response,
+           count(*) filter (where i.status = 'ESCALATED')::int as escalated,
+           bool_and(lower(i.creator->>'email') ~ '@([^@]+\\.)?(example\\.(com|org|net)|test|example|invalid|localhost)$') as test
+    from runs r join invites i on i.run_id = r.id
+    group by r.id order by r.created_at desc limit ${limit}`;
+  return r as RunSummary[];
+}
+
+export type ConversationSummary = {
+  run_id: string;
+  invite_id: string;
+  creator_name: string;
+  creator_email: string;
+  campaign: string;
+  status: string;
+  final_fee: number | null;
+  run_at: string;
+  last_direction: 'in' | 'out' | null;
+  last_kind: string | null;
+  last_subject: string | null;
+  last_body: string | null;
+  last_at: string | null;
+  sent: number;
+  replies: number;
+  test: boolean;
+};
+
+/** One row per invitation thread across runs, ordered by its latest email. Labels and errors are not emails. */
+export async function listConversations(limit = 100): Promise<ConversationSummary[]> {
+  const r = await sql()`
+    select i.run_id, i.invite_id,
+           i.creator->>'name' as creator_name, lower(i.creator->>'email') as creator_email,
+           i.invitation->>'campaign' as campaign, i.status, i.final_fee, r.created_at as run_at,
+           m.direction as last_direction, m.kind as last_kind, m.subject as last_subject,
+           left(m.body, 240) as last_body, m.created_at as last_at,
+           (select count(*)::int from messages x where x.run_id = i.run_id and x.invite_id = i.invite_id
+              and x.direction = 'out' and x.kind <> 'error') as sent,
+           (select count(*)::int from messages x where x.run_id = i.run_id and x.invite_id = i.invite_id
+              and x.direction = 'in' and x.kind in ('reply', 'auto_reply')) as replies,
+           lower(i.creator->>'email') ~ '@([^@]+\\.)?(example\\.(com|org|net)|test|example|invalid|localhost)$' as test
+    from invites i join runs r on r.id = i.run_id
+    left join lateral (
+      select direction, kind, subject, body, created_at from messages x
+      where x.run_id = i.run_id and x.invite_id = i.invite_id and x.kind not in ('label', 'error')
+      order by created_at desc, id desc limit 1
+    ) m on true
+    order by coalesce(m.created_at, r.created_at) desc limit ${limit}`;
+  return r as ConversationSummary[];
+}

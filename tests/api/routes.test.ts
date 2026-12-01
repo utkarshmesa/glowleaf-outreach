@@ -10,6 +10,8 @@ const db = vi.hoisted(() => ({
   logMessage: vi.fn(async (_m: Record<string, unknown>) => true),
   getInvite: vi.fn(async (..._a: unknown[]): Promise<unknown> => null),
   getRunView: vi.fn(async (_id: string): Promise<unknown> => null),
+  listRuns: vi.fn(async (_n?: number): Promise<unknown[]> => []),
+  listConversations: vi.fn(async (_n?: number): Promise<unknown[]> => []),
 }));
 const webhookVerify = vi.fn();
 const receivingGet = vi.fn();
@@ -29,6 +31,8 @@ import { POST as timerPOST } from '@/app/api/timer/route';
 import { POST as inboundPOST } from '@/app/api/inbound/route';
 import { POST as replyPOST } from '@/app/api/runs/[id]/reply/route';
 import { GET as runGET } from '@/app/api/runs/[id]/route';
+import { GET as runsGET } from '@/app/api/runs/route';
+import { GET as conversationsGET } from '@/app/api/conversations/route';
 
 const ctx = (id: string) => ({ params: Promise.resolve({ id }) });
 
@@ -225,5 +229,22 @@ describe('GET /api/runs/[id]', () => {
       escalations: ['INV-001'],
       messages: [{ kind: 'offer' }],
     });
+  });
+});
+
+describe('GET /api/runs and /api/conversations', () => {
+  it('lists runs', async () => {
+    db.listRuns.mockResolvedValue([{ run_id: 'r1', total: 5 }]);
+    expect(await (await runsGET()).json()).toEqual({ ok: true, runs: [{ run_id: 'r1', total: 5 }] });
+  });
+  it('lists conversations', async () => {
+    db.listConversations.mockResolvedValue([{ run_id: 'r1', invite_id: 'INV-001', replies: 1 }]);
+    expect(await (await conversationsGET()).json()).toEqual({ ok: true, conversations: [{ run_id: 'r1', invite_id: 'INV-001', replies: 1 }] });
+  });
+  it('a database failure is a 500 JSON error, not a crash', async () => {
+    db.listRuns.mockRejectedValue(new Error('db down'));
+    db.listConversations.mockRejectedValue(new Error('db down'));
+    expect((await runsGET()).status).toBe(500);
+    expect((await conversationsGET()).status).toBe(500);
   });
 });

@@ -1,7 +1,8 @@
 import type { CSSProperties } from 'react';
-import Link from 'next/link';
 import { UploadForm } from './upload-form';
 import { FeeRule } from './fee-rule';
+import { SiteHeader } from './site-header';
+import { RecentRuns } from './recent-runs';
 
 const d = (n: number) => ({ '--d': n }) as CSSProperties;
 const i = (n: number) => ({ '--i': n }) as CSSProperties;
@@ -18,15 +19,7 @@ export default function Home() {
   return (
     <>
       <div className="frame">
-        <header className="bar">
-          <Link className="wordmark" href="/">
-            <span className="leaf" aria-hidden="true" />
-            Glowleaf
-          </Link>
-          <a className="quiet" href="/Glowleaf_Input_Template.xlsx" download>
-            Roster template (.xlsx)
-          </a>
-        </header>
+        <SiteHeader current="home" />
 
         <main>
           <section className="hero" aria-labelledby="title">
@@ -70,6 +63,8 @@ export default function Home() {
           </section>
         </main>
       </div>
+
+      <RecentRuns />
 
       <section className="band" aria-labelledby="rule-h">
         <div className="frame rule-sec">

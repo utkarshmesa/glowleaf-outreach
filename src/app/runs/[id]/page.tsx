@@ -1,5 +1,5 @@
 import { Suspense } from 'react';
-import Link from 'next/link';
+import { SiteHeader } from '../../site-header';
 import { Live } from './live';
 
 // Cache Components: the run id is request data, so it is read inside a Suspense boundary.
@@ -11,15 +11,7 @@ async function RunBody({ params }: { params: Promise<{ id: string }> }) {
 export default function RunPage({ params }: PageProps<'/runs/[id]'>) {
   return (
     <div className="frame">
-      <header className="bar">
-        <Link className="wordmark" href="/">
-          <span className="leaf" aria-hidden="true" />
-          Glowleaf
-        </Link>
-        <Link className="quiet" href="/">
-          Upload another roster
-        </Link>
-      </header>
+      <SiteHeader current="run" />
       <main className="run">
         <Suspense fallback={<p className="note">Opening the run…</p>}>
           <RunBody params={params} />

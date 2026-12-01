@@ -90,4 +90,25 @@ describe.skipIf(!URL)('db (live Postgres)', () => {
     expect(view.run).toMatchObject({ status: 'complete', summary_text: 'INV-001 | NO_RESPONSE | -' });
     expect(await db.getRunView('nope')).toBeNull();
   });
+
+  it('lists runs newest first with counts per status', async () => {
+    const { runId } = await db.createRun(roster, { fast: false });
+    runs.push(runId);
+    const inv = (await db.getInvite(runId, 'INV-001'))!;
+    await db.saveInviteIfSeq(runId, 'INV-001', { ...inv.state, status: 'CONFIRMED', finalFee: 12000 }, 0);
+    const list = await db.listRuns(5);
+    expect(list[0]).toMatchObject({ run_id: runId, status: 'running', campaign: 'Glow', total: 2, open: 1, confirmed: 1, test: false });
+  });
+
+  it('lists conversations with the latest email, counts, and labels left out', async () => {
+    const { runId } = await db.createRun(roster, { fast: false });
+    runs.push(runId);
+    await db.logMessage({ runId, inviteId: 'INV-001', direction: 'out', kind: 'offer', subject: '[INV-001] Offer', body: 'Hi Riya' });
+    await db.logMessage({ runId, inviteId: 'INV-001', direction: 'in', kind: 'reply', subject: 'Re: [INV-001] Offer', body: 'Can you do 12k?' });
+    await db.logMessage({ runId, inviteId: 'INV-001', direction: 'in', kind: 'label', meta: { intent: 'counter' } });
+    const rows = (await db.listConversations(20)).filter((c) => c.run_id === runId);
+    const riya = rows.find((c) => c.invite_id === 'INV-001')!;
+    expect(riya).toMatchObject({ creator_name: 'Riya Kapoor', creator_email: 'riya@creators.in', campaign: 'Glow', sent: 1, replies: 1, last_direction: 'in', last_kind: 'reply', last_body: 'Can you do 12k?', test: false });
+    expect(rows.find((c) => c.invite_id === 'INV-002')).toMatchObject({ sent: 0, replies: 0, last_kind: null });
+  });
 });
