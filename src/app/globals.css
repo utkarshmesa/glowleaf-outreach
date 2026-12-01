@@ -1709,7 +1709,11 @@ summary .count {
 .msg {
   border-radius: 14px;
 }
-.chip.on,
-.btn:not(.secondary) {
+.chip.on {
   background: var(--ink);
+}
+/* on the ink summary panel the button inverts: paper on ink */
+.sent .btn {
+  background: var(--surface);
+  color: var(--ink);
 }
