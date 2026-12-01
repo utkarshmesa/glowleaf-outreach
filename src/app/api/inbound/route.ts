@@ -4,7 +4,7 @@ import { applyEvent } from '@/lib/apply';
 import { extractInviteId } from '@/lib/email/format';
 import { stripQuoted } from '@/lib/email/quote';
 
-export const maxDuration = 60;
+export const maxDuration = 120;
 
 // Created per request: `new Resend()` throws without a key, which must not break the module at import.
 const resend = () => new Resend(process.env.RESEND_API_KEY);

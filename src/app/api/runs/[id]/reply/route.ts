@@ -1,7 +1,7 @@
 import { getInvite, logMessage } from '@/lib/db';
 import { applyEvent } from '@/lib/apply';
 
-export const maxDuration = 60;
+export const maxDuration = 120;
 
 const err = (status: number, code: string, message: string) => Response.json({ ok: false, errors: [{ code, message }] }, { status });
 
